@@ -1,9 +1,9 @@
 <section class="page-heading">
-  <div><span class="eyebrow">FATURAMENTO</span><h1>Notas Fiscais</h1><p>Crie notas com múltiplos produtos e feche-as por meio da impressão.</p></div>
+  <div><h1>Notas fiscais</h1><p>Crie notas e finalize a baixa no estoque.</p></div>
 </section>
 
 <mat-card class="demo-card">
-  <div><mat-icon>science</mat-icon><div><strong>Demonstração de resiliência</strong><small>Ative a falha, tente imprimir uma nota e depois desative para demonstrar a recuperação.</small></div></div>
+  <div><mat-icon>science</mat-icon><div><strong>Simular indisponibilidade do estoque</strong><small>Use esta opção para testar a recuperação do sistema.</small></div></div>
   <mat-slide-toggle [checked]="failureSimulation" [disabled]="togglingFailure" (change)="toggleFailure($event.checked)">Falha no Estoque</mat-slide-toggle>
 </mat-card>
 
