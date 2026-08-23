@@ -1,0 +1,69 @@
+<section class="page-heading">
+  <div><span class="eyebrow">FATURAMENTO</span><h1>Notas Fiscais</h1><p>Crie notas com múltiplos produtos e feche-as por meio da impressão.</p></div>
+</section>
+
+<mat-card class="demo-card">
+  <div><mat-icon>science</mat-icon><div><strong>Demonstração de resiliência</strong><small>Ative a falha, tente imprimir uma nota e depois desative para demonstrar a recuperação.</small></div></div>
+  <mat-slide-toggle [checked]="failureSimulation" [disabled]="togglingFailure" (change)="toggleFailure($event.checked)">Falha no Estoque</mat-slide-toggle>
+</mat-card>
+
+<div class="create-grid">
+  <mat-card class="card">
+    <mat-card-header><mat-card-title>Montar nova nota</mat-card-title><mat-card-subtitle>A numeração é gerada sequencialmente.</mat-card-subtitle></mat-card-header>
+    <mat-card-content>
+      <form class="item-form" [formGroup]="itemForm" (ngSubmit)="addItem()">
+        <mat-form-field appearance="outline"><mat-label>Produto</mat-label><mat-select formControlName="productId">@for (p of products; track p.id) {<mat-option [value]="p.id" [disabled]="p.stock === 0">{{ p.code }} — {{ p.description }} (saldo {{ p.stock }})</mat-option>}</mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Quantidade</mat-label><input matInput type="number" min="1" formControlName="quantity"></mat-form-field>
+        <button mat-stroked-button type="submit"><mat-icon>add</mat-icon>Adicionar</button>
+      </form>
+
+      @if (draftItems.length === 0) {
+        <div class="empty-draft"><mat-icon>add_shopping_cart</mat-icon><span>Adicione produtos à nota.</span></div>
+      } @else {
+        <div class="draft-list">
+          @for (item of draftItems; track item.productId) {
+            <div class="draft-item"><div><strong>{{ item.productCode }}</strong><span>{{ item.productDescription }}</span></div><span class="qty">{{ item.quantity }} un.</span><button mat-icon-button (click)="removeItem(item.productId)" aria-label="Remover item"><mat-icon>delete_outline</mat-icon></button></div>
+          }
+        </div>
+      }
+      <button class="create-btn" mat-flat-button color="primary" (click)="createInvoice()" [disabled]="saving || draftItems.length === 0">
+        @if (saving) {
+          <mat-spinner diameter="20"></mat-spinner>
+        } @else {
+          <ng-container><mat-icon>description</mat-icon><span>Criar nota fiscal</span></ng-container>
+        }
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="card invoices-card">
+    <mat-card-header><mat-card-title>Notas emitidas</mat-card-title><mat-card-subtitle>{{ invoices.length }} nota(s)</mat-card-subtitle></mat-card-header>
+    <mat-card-content>
+      @if (loading) {
+        <div class="state"><mat-spinner diameter="36"></mat-spinner><span>Carregando dados...</span></div>
+      } @else if (invoices.length === 0) {
+        <div class="state"><mat-icon>receipt_long</mat-icon><span>Nenhuma nota criada.</span></div>
+      } @else {
+        <div class="table-wrap"><table mat-table [dataSource]="invoices">
+          <ng-container matColumnDef="number"><th mat-header-cell *matHeaderCellDef>Número</th><td mat-cell *matCellDef="let n"><strong>#{{ n.number }}</strong></td></ng-container>
+          <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let n"><span class="status" [class.closed]="n.status === 'Closed'">{{ n.status === 'Open' ? 'Aberta' : 'Fechada' }}</span></td></ng-container>
+          <ng-container matColumnDef="items"><th mat-header-cell *matHeaderCellDef>Itens</th><td mat-cell *matCellDef="let n">{{ n.items.length }}</td></ng-container>
+          <ng-container matColumnDef="created"><th mat-header-cell *matHeaderCellDef>Criada em</th><td mat-cell *matCellDef="let n">{{ n.createdAtUtc | date:'dd/MM/yyyy HH:mm' }}</td></ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Ações</th>
+            <td mat-cell *matCellDef="let n">
+              <button mat-flat-button color="primary" [disabled]="n.status !== 'Open' || printingId !== null" (click)="print(n)">
+                @if (printingId === n.id) {
+                  <mat-spinner diameter="18"></mat-spinner>
+                } @else {
+                  <ng-container><mat-icon>print</mat-icon><span>{{ n.status === 'Open' ? 'Imprimir' : 'Impressa' }}</span></ng-container>
+                }
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr><tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table></div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

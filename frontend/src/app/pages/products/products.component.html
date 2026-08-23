@@ -1,0 +1,43 @@
+<section class="page-heading">
+  <div><span class="eyebrow">ESTOQUE</span><h1>Cadastro de Produtos</h1><p>Cadastre os produtos disponíveis para utilização nas notas fiscais.</p></div>
+</section>
+
+<div class="layout-grid">
+  <mat-card class="form-card">
+    <mat-card-header><mat-card-title>Novo produto</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <mat-form-field appearance="outline"><mat-label>Código</mat-label><input matInput formControlName="code" placeholder="Ex.: PROD-001"></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Descrição</mat-label><input matInput formControlName="description" placeholder="Nome do produto"></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Saldo</mat-label><input matInput type="number" min="0" formControlName="stock"></mat-form-field>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving">
+          @if (saving) {
+            <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+            <ng-container><mat-icon>add</mat-icon><span>Cadastrar produto</span></ng-container>
+          }
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="table-card">
+    <mat-card-header><mat-card-title>Produtos cadastrados</mat-card-title><mat-card-subtitle>{{ products.length }} item(ns)</mat-card-subtitle></mat-card-header>
+    <mat-card-content>
+      @if (loading) {
+        <div class="state"><mat-spinner diameter="36"></mat-spinner><span>Carregando estoque...</span></div>
+      } @else if (products.length === 0) {
+        <div class="state"><mat-icon>inventory_2</mat-icon><span>Nenhum produto cadastrado.</span></div>
+      } @else {
+        <div class="table-wrap">
+          <table mat-table [dataSource]="products">
+            <ng-container matColumnDef="code"><th mat-header-cell *matHeaderCellDef>Código</th><td mat-cell *matCellDef="let p"><strong>{{ p.code }}</strong></td></ng-container>
+            <ng-container matColumnDef="description"><th mat-header-cell *matHeaderCellDef>Descrição</th><td mat-cell *matCellDef="let p">{{ p.description }}</td></ng-container>
+            <ng-container matColumnDef="stock"><th mat-header-cell *matHeaderCellDef>Saldo</th><td mat-cell *matCellDef="let p"><span class="stock-pill" [class.low]="p.stock <= 2">{{ p.stock }}</span></td></ng-container>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr><tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

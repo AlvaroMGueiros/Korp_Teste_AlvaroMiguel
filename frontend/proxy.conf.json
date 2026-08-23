@@ -1,0 +1,16 @@
+{
+  "/stock-api": {
+    "target": "http://localhost:5001",
+    "secure": false,
+    "pathRewrite": {
+      "^/stock-api": ""
+    }
+  },
+  "/billing-api": {
+    "target": "http://localhost:5002",
+    "secure": false,
+    "pathRewrite": {
+      "^/billing-api": ""
+    }
+  }
+}
