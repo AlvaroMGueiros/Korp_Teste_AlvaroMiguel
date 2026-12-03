@@ -17,6 +17,10 @@ export class InvoiceService {
     return this.http.post<Invoice>(this.api, request);
   }
 
+  health(): Observable<unknown> {
+    return this.http.get('/billing-api/health');
+  }
+
   print(id: string): Observable<Invoice> {
     return this.http.post<Invoice>(`${this.api}/${id}/print`, {});
   }

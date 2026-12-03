@@ -1,42 +1,47 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { BehaviorSubject, Subject, catchError, finalize, forkJoin, of, switchMap, takeUntil, tap } from 'rxjs';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
+import { BehaviorSubject, Subject, catchError, finalize, forkJoin, map, of, switchMap, takeUntil, tap } from 'rxjs';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTableModule } from '@angular/material/table';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { InvoiceItem, Invoice } from '../../core/models/invoice';
+import { Invoice, InvoiceItem } from '../../core/models/invoice';
 import { Product } from '../../core/models/product';
 import { InvoiceService } from '../../core/services/invoice.service';
 import { ProductService } from '../../core/services/product.service';
+import { formatInvoiceNumber, itemCount, plural, unitCount } from '../../core/format';
+
+type Filter = 'all' | 'open' | 'closed';
+type Health = 'checking' | 'up' | 'down';
 
 @Component({
   selector: 'app-invoices',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, MatSelectModule, MatSnackBarModule, MatTableModule, MatSlideToggleModule],
-  templateUrl: './invoices.component.html',
-  styleUrl: './invoices.component.css'
+  imports: [CommonModule, ReactiveFormsModule, MatSnackBarModule],
+  templateUrl: './invoices.component.html'
 })
 export class InvoicesComponent implements OnInit, OnDestroy {
-  readonly displayedColumns = ['number', 'status', 'items', 'created', 'actions'];
   invoices: Invoice[] = [];
   products: Product[] = [];
   draftItems: Omit<InvoiceItem, 'id'>[] = [];
   loading = true;
   saving = false;
   printingId: string | null = null;
+  justClosedId: string | null = null;
+  printErrors: Record<string, string> = {};
   failureSimulation = false;
   togglingFailure = false;
+  filter: Filter = 'all';
+  stockHealth: Health = 'checking';
+  billingHealth: Health = 'checking';
+  readonly today = new Date();
+
+  readonly formatNumber = formatInvoiceNumber;
+  readonly plural = plural;
+  readonly itemCount = itemCount;
+  readonly unitCount = unitCount;
 
   private readonly refresh$ = new BehaviorSubject<void>(undefined);
   private readonly destroy$ = new Subject<void>();
+  private stampTimer?: ReturnType<typeof setTimeout>;
 
   readonly itemForm = this.fb.nonNullable.group({
     productId: ['', Validators.required],
@@ -53,7 +58,7 @@ export class InvoicesComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.refresh$.pipe(
-      tap(() => this.loading = true),
+      tap(() => this.loading = this.invoices.length === 0),
       switchMap(() => forkJoin({
         invoices: this.invoiceService.list().pipe(catchError(() => of([] as Invoice[]))),
         products: this.productService.list().pipe(catchError(() => of([] as Product[])))
@@ -67,6 +72,38 @@ export class InvoicesComponent implements OnInit, OnDestroy {
       this.products = products;
       this.changeDetector.markForCheck();
     });
+
+    forkJoin({
+      stock: this.productService.health().pipe(map(() => 'up' as Health), catchError(() => of('down' as Health))),
+      billing: this.invoiceService.health().pipe(map(() => 'up' as Health), catchError(() => of('down' as Health)))
+    }).pipe(takeUntil(this.destroy$)).subscribe(({ stock, billing }) => {
+      this.stockHealth = stock;
+      this.billingHealth = billing;
+      this.changeDetector.markForCheck();
+    });
+  }
+
+  get openCount(): number {
+    return this.invoices.filter(invoice => invoice.status === 'Open').length;
+  }
+
+  get closedCount(): number {
+    return this.invoices.length - this.openCount;
+  }
+
+  get visibleInvoices(): Invoice[] {
+    if (this.filter === 'open') return this.invoices.filter(invoice => invoice.status === 'Open');
+    if (this.filter === 'closed') return this.invoices.filter(invoice => invoice.status === 'Closed');
+    return this.invoices;
+  }
+
+  get selectedProduct(): Product | undefined {
+    const id = this.itemForm.controls.productId.value;
+    return this.products.find(product => product.id === id);
+  }
+
+  quantityInDraft(productId: string): number {
+    return this.draftItems.find(item => item.productId === productId)?.quantity ?? 0;
   }
 
   addItem(): void {
@@ -78,12 +115,12 @@ export class InvoicesComponent implements OnInit, OnDestroy {
     const existing = this.draftItems.find(x => x.productId === productId);
     const requestedQuantity = (existing?.quantity ?? 0) + quantity;
     if (requestedQuantity > product.stock) {
-      this.snack.open(`O produto ${product.code} possui somente ${product.stock} unidade(s) em estoque.`, 'Fechar', { duration: 4000 });
+      this.snack.open(`${product.code} tem só ${plural(product.stock, 'unidade', 'unidades')} em estoque.`, 'Fechar', { duration: 4000 });
       return;
     }
 
     if (existing) {
-      existing.quantity = requestedQuantity;
+      this.draftItems = this.draftItems.map(item => item.productId === productId ? { ...item, quantity: requestedQuantity } : item);
     } else {
       this.draftItems = [...this.draftItems, { productId, productCode: product.code, productDescription: product.description, quantity }];
     }
@@ -111,17 +148,21 @@ export class InvoicesComponent implements OnInit, OnDestroy {
       takeUntil(this.destroy$)
     ).subscribe({
       next: invoice => {
-        this.snack.open(`Nota #${invoice.number} criada como Aberta.`, 'OK', { duration: 2800 });
+        this.snack.open(`Nota nº ${invoice.number} criada. Ela fica aberta até ser impressa.`, 'OK', { duration: 3500 });
         this.draftItems = [];
+        if (this.filter === 'closed') this.filter = 'all';
         this.refresh$.next();
       },
-      error: err => this.snack.open(err?.error?.detail ?? err?.error?.title ?? 'Erro ao criar nota.', 'Fechar', { duration: 4000 })
+      error: err => this.snack.open(err?.error?.detail ?? err?.error?.title ?? 'Não foi possível criar a nota.', 'Fechar', { duration: 4500 })
     });
   }
 
   print(invoice: Invoice): void {
     if (invoice.status !== 'Open' || this.printingId) return;
     this.printingId = invoice.id;
+    const { [invoice.id]: _previous, ...others } = this.printErrors;
+    this.printErrors = others;
+
     this.invoiceService.print(invoice.id).pipe(
       finalize(() => {
         this.printingId = null;
@@ -129,13 +170,21 @@ export class InvoicesComponent implements OnInit, OnDestroy {
       }),
       takeUntil(this.destroy$)
     ).subscribe({
-      next: () => {
-        this.snack.open(`Nota #${invoice.number} impressa e fechada. Estoque atualizado.`, 'OK', { duration: 3500 });
+      next: printed => {
+        this.invoices = this.invoices.map(item => item.id === printed.id ? printed : item);
+        this.justClosedId = printed.id;
+        clearTimeout(this.stampTimer);
+        this.stampTimer = setTimeout(() => {
+          this.justClosedId = null;
+          this.changeDetector.markForCheck();
+        }, 900);
+        this.snack.open(`Nota nº ${invoice.number} impressa. O estoque foi baixado.`, 'OK', { duration: 3500 });
         this.refresh$.next();
       },
       error: err => {
-        const message = err?.error?.detail ?? err?.error?.title ?? 'Falha ao imprimir a nota.';
-        this.snack.open(message, 'Fechar', { duration: 5500 });
+        const message = err?.error?.detail ?? err?.error?.title ?? 'Não foi possível imprimir a nota.';
+        this.printErrors = { ...this.printErrors, [invoice.id]: message };
+        this.snack.open(`A nota nº ${invoice.number} continua aberta.`, 'Fechar', { duration: 4500 });
       }
     });
   }
@@ -151,13 +200,14 @@ export class InvoicesComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: state => {
         this.failureSimulation = state.enabled;
-        this.snack.open(state.enabled ? 'Falha do Estoque ativada para demonstração.' : 'Serviço de Estoque recuperado.', 'OK', { duration: 2800 });
+        this.snack.open(state.enabled ? 'Queda do estoque simulada. Tente imprimir uma nota aberta.' : 'Estoque de volta. A impressão funciona de novo.', 'OK', { duration: 3200 });
       },
-      error: () => this.snack.open('Não foi possível alterar a simulação de falha.', 'Fechar', { duration: 3500 })
+      error: () => this.snack.open('Não foi possível alterar a simulação.', 'Fechar', { duration: 3500 })
     });
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.stampTimer);
     this.destroy$.next();
     this.destroy$.complete();
   }

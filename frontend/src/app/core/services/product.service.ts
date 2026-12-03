@@ -17,6 +17,10 @@ export class ProductService {
     return this.http.post<Product>(`${this.api}/products`, request);
   }
 
+  health(): Observable<unknown> {
+    return this.http.get('/stock-api/health');
+  }
+
   setFailureSimulation(enabled: boolean): Observable<{ enabled: boolean }> {
     return this.http.post<{ enabled: boolean }>(`${this.api}/demo/failure/${enabled}`, {});
   }
