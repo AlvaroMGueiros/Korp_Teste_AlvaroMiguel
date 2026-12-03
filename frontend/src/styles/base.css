@@ -1,0 +1,74 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(110% 55% at 50% -12%, var(--desk-2), transparent 70%),
+    var(--desk);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+.typed { font-family: var(--type); font-variant-numeric: tabular-nums; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* botões */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 0 18px;
+  border: 1px solid transparent; border-radius: 3px;
+  font-weight: 600; letter-spacing: -0.005em; white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, transform 120ms ease, opacity 140ms ease;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+
+.btn--ink { background: var(--ink); color: var(--paper); }
+.btn--ink:hover:not(:disabled) { background: #000; }
+
+.btn--line { border-color: var(--ink); background: transparent; color: var(--ink); }
+.btn--line:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+
+.btn--small { min-height: 34px; padding: 0 12px; font-size: 0.875rem; }
+.btn--wide { width: 100%; }
+
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 30px; height: 30px; padding: 0;
+  border: 0; border-radius: 3px; background: transparent; color: var(--ink-3);
+}
+.icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+.icon-btn svg { width: 16px; height: 16px; }
+
+/* spinner próprio, na cor do texto */
+.spin {
+  width: 16px; height: 16px; flex: none;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

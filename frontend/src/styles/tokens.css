@@ -1,0 +1,43 @@
+:root {
+  /* mesa e papel */
+  --desk: #26302b;
+  --desk-2: #33403a;
+  --desk-line: #3d4a43;
+  --desk-text: #e9eee8;
+  --desk-muted: #a9b6ad;
+
+  --paper: #fcfcf7;
+  --paper-shade: #f0f1e9;
+  --ink: #18201c;
+  --ink-2: #4a544e;
+  --ink-3: #7b847e;
+  --rule: #c9cec3;
+  --rule-soft: #e2e5dc;
+
+  /* formulário contínuo */
+  --band: #e1eddb;
+  --band-line: #cadfc2;
+  --hole: #26302b;
+
+  /* carimbo e estados */
+  --stamp: #3340a8;
+  --stamp-soft: #e6e8f6;
+  --open: #8a5200;
+  --open-soft: #fbefd9;
+  --danger: #b3261e;
+  --danger-soft: #fbe4e1;
+  --ok: #3fae63;
+
+  --sans: 'Familjen Grotesk', 'Segoe UI', sans-serif;
+  --type: 'Courier Prime', 'Courier New', monospace;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sheet-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 28px 50px -30px rgb(0 0 0 / 0.7);
+
+  /* snackbar do Material no tom da mesa */
+  --mat-snack-bar-container-color: var(--ink);
+  --mat-snack-bar-supporting-text-color: var(--paper);
+  --mat-snack-bar-button-color: #b9c4ff;
+  --mat-snack-bar-supporting-text-font: var(--sans);
+  --mat-snack-bar-container-shape: 4px;
+}

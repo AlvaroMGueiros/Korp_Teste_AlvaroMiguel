@@ -1,32 +1,28 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
-    <mat-toolbar class="app-toolbar">
-      <strong class="brand">Korp ERP</strong>
-      <span class="spacer"></span>
-      <nav>
-        <a mat-button routerLink="/produtos" routerLinkActive="active"><mat-icon>inventory_2</mat-icon> Produtos</a>
-        <a mat-button routerLink="/notas" routerLinkActive="active"><mat-icon>receipt_long</mat-icon> Notas</a>
+    <header class="topbar">
+      <a class="brand" routerLink="/notas">
+        <span class="brand__mark" aria-hidden="true">K</span>
+        <span class="brand__text"><strong>Korp</strong><span>Emissão de notas fiscais</span></span>
+      </a>
+      <nav class="tabs" aria-label="Seções">
+        <a routerLink="/notas" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V4a1 1 0 0 1 1-1ZM9 9h6M9 13h6"/></svg>
+          Notas
+        </a>
+        <a routerLink="/produtos" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8Zm0 0 9 5 9-5M12 13v8"/></svg>
+          Estoque
+        </a>
       </nav>
-    </mat-toolbar>
-    <main class="page-shell"><router-outlet /></main>
-  `,
-  styles: [`
-    .app-toolbar { background: var(--color-primaryDark); color: var(--color-surface); }
-    .brand { font-size:18px; }
-    .spacer { flex:1; }
-    nav { display:flex; gap:4px; }
-    nav a { color:var(--color-surface); }
-    nav a.active { background:var(--color-primary); }
-    .page-shell { max-width:1120px; margin:0 auto; padding:24px 20px 40px; }
-  `]
+    </header>
+    <main class="desk"><router-outlet /></main>
+  `
 })
 export class AppComponent {}

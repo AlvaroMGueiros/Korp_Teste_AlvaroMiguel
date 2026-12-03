@@ -7,3 +7,6 @@
 .idea/
 .env
 .DS_Store
+
+# cache do Angular CLI
+.angular/
