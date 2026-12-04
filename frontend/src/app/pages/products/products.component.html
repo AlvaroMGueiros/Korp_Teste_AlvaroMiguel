@@ -1,96 +1,138 @@
-<header class="desk-head">
-  <div>
-    <h1>Estoque</h1>
-    @if (!loading) {
-      <p>
-        @if (rows.length === 0) {
-          Nenhum produto cadastrado. Comece pela ficha ao lado.
-        } @else {
-          <b>{{ plural(rows.length, 'produto', 'produtos') }}</b>.
-          @if (count('empty') > 0) { <span class="warn">{{ plural(count('empty'), 'sem saldo', 'sem saldo') }}</span>, }
-          @if (count('low') > 0) { {{ plural(count('low'), 'com saldo baixo', 'com saldo baixo') }}. }
-          @if (shortageCount > 0) {
-            <span class="warn">{{ shortageCount === 1 ? '1 não cobre' : shortageCount + ' não cobrem' }} as notas abertas.</span>
-          } @else if (count('empty') + count('low') === 0) {
-            Tudo com saldo.
-          }
-        }
-      </p>
-    }
-  </div>
-</header>
-
-<div class="stock">
-  <form class="sheet" [formGroup]="form" (ngSubmit)="save()" aria-labelledby="product-title" novalidate>
-    <div class="sheet__title"><h2 id="product-title">Ficha de produto</h2></div>
-
-    <div class="cells product-cells">
-      <label class="cell" [class.is-invalid]="invalid('code')">
-        <span class="cell__cap">Código</span>
-        <input formControlName="code" placeholder="PAP-A4-500" autocomplete="off" maxlength="50">
-      </label>
-      <label class="cell" [class.is-invalid]="invalid('stock')">
-        <span class="cell__cap">Saldo inicial</span>
-        <input type="number" min="0" formControlName="stock" inputmode="numeric">
-      </label>
+<div class="page">
+  <aside class="side" aria-label="Filtros do estoque">
+    <div class="side__head">
+      <span class="side__mark" aria-hidden="true">K</span>
+      <div>
+        <strong>Korp</strong>
+        <small>Hoje, {{ today | date:"d 'de' MMMM" }}</small>
+      </div>
     </div>
-    <div class="cells">
-      <label class="cell" [class.is-invalid]="invalid('description')">
-        <span class="cell__cap">Descrição</span>
-        <input formControlName="description" placeholder="Papel sulfite A4, resma com 500 folhas" maxlength="200">
-      </label>
-    </div>
-    @if (invalid('code') || invalid('description') || invalid('stock')) {
-      <p class="cell__error product-error">Preencha código e descrição, e use um saldo de zero para cima.</p>
-    }
 
-    <div class="sheet__foot">
-      <p>O código vira maiúsculo e precisa ser único.</p>
-      <button class="btn btn--ink" type="submit" [disabled]="saving">
-        @if (saving) { <span class="spin" aria-hidden="true"></span> Cadastrando… } @else { Cadastrar }
+    <p class="side__label">Produtos</p>
+    <div class="side__list" role="group" aria-label="Filtrar produtos">
+      <button type="button" class="side__item" [attr.aria-pressed]="filter === 'all'" (click)="filter = 'all'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Todos<span>{{ rows.length }}</span>
+      </button>
+      <button type="button" class="side__item" [attr.aria-pressed]="filter === 'attention'" (click)="filter = 'attention'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4L12 4ZM12 10v4.5M12 17.2h.01"/></svg>
+        Pedem atenção<span>{{ attention.length }}</span>
       </button>
     </div>
-    <p class="sheet__note">Depois do cadastro, o saldo só muda quando uma nota com o produto é impressa.</p>
-  </form>
 
-  <section class="feed" aria-labelledby="stock-title">
-    <div class="feed__head">
-      <h2 id="stock-title">Saldos</h2>
-      <div class="segmented" role="group" aria-label="Filtrar produtos">
-        <button type="button" [attr.aria-pressed]="filter === 'all'" (click)="filter = 'all'">Todos<span>{{ rows.length }}</span></button>
-        <button type="button" [attr.aria-pressed]="filter === 'attention'" (click)="filter = 'attention'">Pedem atenção<span>{{ attention.length }}</span></button>
-      </div>
-    </div>
+    <p class="side__label">Níveis de saldo</p>
+    <ul class="levels">
+      <li><i class="lamp lamp--on" aria-hidden="true"></i>Com saldo<span>{{ count('ok') }}</span></li>
+      <li><i class="lamp lamp--low" aria-hidden="true"></i>Saldo baixo<span>{{ count('low') }}</span></li>
+      <li><i class="lamp lamp--off" aria-hidden="true"></i>Sem saldo<span>{{ count('empty') }}</span></li>
+    </ul>
 
-    @if (loading) {
-      <div class="feed__state"><span class="spin" aria-hidden="true"></span> Carregando estoque…</div>
-    } @else if (visibleRows.length === 0) {
-      <p class="feed__empty">{{ rows.length === 0 ? 'Os produtos cadastrados aparecem aqui.' : 'Nenhum produto pedindo atenção.' }}</p>
-    } @else {
-      <div class="stock-row stock-row--head" aria-hidden="true">
-        <span>Código</span><span>Descrição</span><span class="num">Em notas abertas</span><span class="num">Saldo</span>
-      </div>
-      <ul class="stock-list">
-        @for (row of visibleRows; track row.product.id) {
-          <li [class]="'stock-row stock-row--' + row.level">
-            <span class="code">{{ row.product.code }}</span>
-            <span class="desc">{{ row.product.description }}</span>
-            <span class="pending num">
-              @if (row.pending > 0) {
-                {{ row.pending }}
-                @if (row.shortage > 0) { <em>faltam {{ row.shortage }}</em> }
-              } @else {
-                <i>nenhuma</i>
-              }
-            </span>
-            <span class="balance">
-              <b>{{ row.product.stock }}</b>
-              <span class="meter" aria-hidden="true"><span [style.width.%]="barWidth(row)"></span></span>
-              @if (row.level === 'empty') { <small>sem saldo</small> } @else if (row.level === 'low') { <small>baixo</small> }
-            </span>
-          </li>
+    <p class="side__foot">Depois do cadastro, o saldo só muda quando uma nota com o produto é impressa.</p>
+  </aside>
+
+  <div class="main">
+    <header class="main__head">
+      <h1>Estoque</h1>
+      <p>Saldos de cada produto e o que as notas abertas vão tirar deles</p>
+    </header>
+
+    <section class="overview" aria-label="Resumo do estoque">
+      <article class="metric metric--hero">
+        <h2 class="metric__cap">Unidades em estoque</h2>
+        <div class="metric__row">
+          <strong class="metric__value">{{ loading ? '–' : totalUnits }}</strong>
+          @if (!loading && pendingUnits > 0) { <span class="delta delta--open">{{ pendingUnits }} reservadas</span> }
+        </div>
+        <p class="metric__note">
+          @if (loading) { Carregando… } @else { {{ plural(rows.length, 'produto cadastrado', 'produtos cadastrados') }} }
+        </p>
+      </article>
+
+      <article class="metric">
+        <h2 class="metric__cap">Não cobrem as notas abertas</h2>
+        <div class="metric__row">
+          <strong class="metric__value">{{ loading ? '–' : shortageCount }}</strong>
+          @if (!loading && shortageCount === 0) { <span class="delta delta--ok">ok</span> }
+        </div>
+        <p class="metric__note" [class.metric__note--late]="shortageCount > 0">
+          {{ shortageCount > 0 ? 'Repor antes de imprimir' : 'Todo saldo cobre o que falta imprimir' }}
+        </p>
+      </article>
+    </section>
+
+    <div class="stock">
+      <form class="sheet" [formGroup]="form" (ngSubmit)="save()" aria-labelledby="product-title" novalidate>
+        <div class="sheet__title"><h2 id="product-title">Novo produto</h2></div>
+
+        <div class="cells product-cells">
+          <label class="cell" [class.is-invalid]="invalid('code')">
+            <span class="cell__cap">Código</span>
+            <input formControlName="code" placeholder="PAP-A4-500" autocomplete="off" maxlength="50">
+          </label>
+          <label class="cell" [class.is-invalid]="invalid('stock')">
+            <span class="cell__cap">Saldo inicial</span>
+            <input type="number" min="0" formControlName="stock" inputmode="numeric">
+          </label>
+        </div>
+        <div class="cells">
+          <label class="cell" [class.is-invalid]="invalid('description')">
+            <span class="cell__cap">Descrição</span>
+            <input formControlName="description" placeholder="Papel sulfite A4, resma com 500 folhas" maxlength="200">
+          </label>
+        </div>
+        @if (invalid('code') || invalid('description') || invalid('stock')) {
+          <p class="cell__error product-error">Preencha código e descrição, e use um saldo de zero para cima.</p>
         }
-      </ul>
-    }
-  </section>
+
+        <div class="sheet__foot">
+          <p>O código vira maiúsculo e precisa ser único.</p>
+          <button class="btn btn--ink" type="submit" [disabled]="saving">
+            @if (saving) { <span class="spin" aria-hidden="true"></span> Cadastrando… } @else { Cadastrar }
+          </button>
+        </div>
+      </form>
+
+      <section class="feed" aria-labelledby="stock-title">
+        <div class="feed__head">
+          <h2 id="stock-title">{{ filter === 'attention' ? 'Pedem atenção' : 'Saldos' }}</h2>
+          <span class="feed__count">{{ plural(visibleRows.length, 'produto', 'produtos') }}</span>
+        </div>
+
+        <div class="feed__body">
+          @if (loading) {
+            <div class="feed__state"><span class="spin" aria-hidden="true"></span> Carregando estoque…</div>
+          } @else if (visibleRows.length === 0) {
+            <p class="feed__empty">{{ rows.length === 0 ? 'Os produtos cadastrados aparecem aqui.' : 'Nenhum produto pedindo atenção.' }}</p>
+          } @else {
+            <div class="stock-table">
+              <div class="stock-row stock-row--head" aria-hidden="true">
+                <span>Código</span><span>Descrição</span><span class="num">Em notas abertas</span><span class="num">Saldo</span>
+              </div>
+              <ul class="stock-list">
+                @for (row of visibleRows; track row.product.id) {
+                  <li [class]="'stock-row stock-row--' + row.level">
+                    <span class="code">{{ row.product.code }}</span>
+                    <span class="desc">{{ row.product.description }}</span>
+                    <span class="pending num">
+                      @if (row.pending > 0) {
+                        {{ row.pending }}
+                        @if (row.shortage > 0) { <em>faltam {{ row.shortage }}</em> }
+                      } @else {
+                        <i>nenhuma</i>
+                      }
+                    </span>
+                    <span class="balance">
+                      <b>{{ row.product.stock }}</b>
+                      <span class="meter" aria-hidden="true"><span [style.width.%]="barWidth(row)"></span></span>
+                      @if (row.level === 'empty') { <small>sem saldo</small> } @else if (row.level === 'low') { <small>baixo</small> }
+                    </span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
 </div>

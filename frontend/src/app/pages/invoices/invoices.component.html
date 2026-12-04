@@ -1,194 +1,233 @@
-<header class="desk-head">
-  <div>
-    <h1>Notas fiscais</h1>
-    @if (!loading) {
-      <p>
-        @if (invoices.length === 0) {
-          Nenhuma nota ainda. Monte a primeira na folha ao lado.
-        } @else {
-          <b>{{ plural(invoices.length, 'nota', 'notas') }}</b>.
-          @if (openCount > 0) {
-            <span class="warn">{{ plural(openCount, 'aberta esperando', 'abertas esperando') }} impressão</span>,
-          }
-          {{ plural(closedCount, 'impressa', 'impressas') }}.
-        }
-      </p>
-    }
-  </div>
-
-  <div class="services" aria-label="Situação dos serviços">
-    <div class="service" [class.service--down]="stockHealth === 'down' || failureSimulation">
-      <i class="lamp" [class.lamp--on]="stockHealth === 'up' && !failureSimulation" [class.lamp--off]="stockHealth === 'down' || failureSimulation"></i>
+<div class="page">
+  <aside class="side" aria-label="Filtros e serviços">
+    <div class="side__head">
+      <span class="side__mark" aria-hidden="true">K</span>
       <div>
+        <strong>Korp</strong>
+        <small>Hoje, {{ today | date:"d 'de' MMMM" }}</small>
+      </div>
+    </div>
+
+    <p class="side__label">Notas</p>
+    <div class="side__list" role="group" aria-label="Filtrar notas">
+      <button type="button" class="side__item" [attr.aria-pressed]="filter === 'all'" (click)="filter = 'all'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Todas<span>{{ invoices.length }}</span>
+      </button>
+      <button type="button" class="side__item" [attr.aria-pressed]="filter === 'open'" (click)="filter = 'open'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/></svg>
+        Abertas<span>{{ openCount }}</span>
+      </button>
+      <button type="button" class="side__item" [attr.aria-pressed]="filter === 'closed'" (click)="filter = 'closed'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>
+        Impressas<span>{{ closedCount }}</span>
+      </button>
+    </div>
+
+    <p class="side__label">Serviços</p>
+    <div class="services">
+      <div class="service" [class.service--down]="stockHealth === 'down' || failureSimulation">
+        <i class="lamp" [class.lamp--on]="stockHealth === 'up' && !failureSimulation" [class.lamp--off]="stockHealth === 'down' || failureSimulation"></i>
         <b>Estoque</b>
         <small>
           @switch (true) {
-            @case (failureSimulation) { Fora do ar (simulação) }
+            @case (failureSimulation) { Fora do ar }
             @case (stockHealth === 'up') { Respondendo }
             @case (stockHealth === 'down') { Sem resposta }
             @default { Verificando… }
           }
         </small>
       </div>
-    </div>
-    <div class="service" [class.service--down]="billingHealth === 'down'">
-      <i class="lamp" [class.lamp--on]="billingHealth === 'up'" [class.lamp--off]="billingHealth === 'down'"></i>
-      <div>
+      <div class="service" [class.service--down]="billingHealth === 'down'">
+        <i class="lamp" [class.lamp--on]="billingHealth === 'up'" [class.lamp--off]="billingHealth === 'down'"></i>
         <b>Faturamento</b>
         <small>{{ billingHealth === 'up' ? 'Respondendo' : billingHealth === 'down' ? 'Sem resposta' : 'Verificando…' }}</small>
       </div>
-    </div>
-    <label class="switch">
-      <input type="checkbox" role="switch" [checked]="failureSimulation" [disabled]="togglingFailure" (change)="toggleFailure($any($event.target).checked)">
-      <span class="switch__track" aria-hidden="true"></span>
-      <span>Simular queda do estoque</span>
-    </label>
-  </div>
-</header>
-
-<div class="issue">
-  <section class="sheet" aria-labelledby="draft-title">
-    <div class="sheet__title">
-      <h2 id="draft-title">Nota em montagem</h2>
-      <span>{{ itemCount(draftItems) }}</span>
-    </div>
-
-    <div class="cells draft-head">
-      <div class="cell"><span class="cell__cap">Número</span><span class="cell__value cell__value--muted">na criação</span></div>
-      <div class="cell"><span class="cell__cap">Data</span><span class="cell__value">{{ today | date:'dd/MM/yyyy' }}</span></div>
-      <div class="cell"><span class="cell__cap">Situação</span><span class="cell__value">Rascunho</span></div>
-    </div>
-
-    <form class="cells draft-form" [formGroup]="itemForm" (ngSubmit)="addItem()">
-      <label class="cell">
-        <span class="cell__cap">Produto</span>
-        <select formControlName="productId">
-          <option value="" disabled>Escolha um produto</option>
-          @for (p of products; track p.id) {
-            <option [value]="p.id" [disabled]="p.stock === 0">{{ p.code }}  {{ p.description }} ({{ p.stock === 0 ? 'sem saldo' : 'saldo ' + p.stock }})</option>
-          }
-        </select>
+      <label class="switch">
+        <input type="checkbox" role="switch" [checked]="failureSimulation" [disabled]="togglingFailure" (change)="toggleFailure($any($event.target).checked)">
+        <span class="switch__track" aria-hidden="true"></span>
+        <span>Simular queda do estoque</span>
       </label>
-      <label class="cell">
-        <span class="cell__cap">Qtd.</span>
-        <input type="number" min="1" formControlName="quantity" inputmode="numeric">
-      </label>
-      <div class="cell cell--action">
-        <button class="btn btn--line btn--small" type="submit" [disabled]="itemForm.invalid">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Adicionar
-        </button>
-      </div>
-    </form>
-
-    @if (selectedProduct; as product) {
-      <p class="draft-stock">
-        Saldo de {{ product.code }}: <b>{{ product.stock }}</b>.
-        @if (quantityInDraft(product.id) > 0) {
-          Já há <b>{{ quantityInDraft(product.id) }}</b> nesta nota.
-        }
-        @if (itemForm.controls.quantity.value + quantityInDraft(product.id) > product.stock) {
-          <span class="over">Essa quantidade passa do saldo.</span>
-        }
-      </p>
-    }
-
-    @if (draftItems.length === 0) {
-      <p class="sheet__empty">Escolha um produto e a quantidade para começar a nota.</p>
-    } @else {
-      <table class="lines">
-        <thead><tr><th>Código</th><th>Descrição</th><th class="num">Qtd.</th><th class="x"><span class="sr-only">Remover</span></th></tr></thead>
-        <tbody>
-          @for (item of draftItems; track item.productId) {
-            <tr>
-              <td>{{ item.productCode }}</td>
-              <td class="desc">{{ item.productDescription }}</td>
-              <td class="num">{{ item.quantity }}</td>
-              <td class="x">
-                <button type="button" class="icon-btn" (click)="removeItem(item.productId)" [attr.aria-label]="'Remover ' + item.productCode">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-
-    <div class="sheet__foot">
-      <p>
-        @if (draftItems.length > 0) {
-          <b>{{ itemCount(draftItems) }}</b>, <b>{{ unitCount(draftItems) }}</b>
-        } @else {
-          Nenhum item
-        }
-      </p>
-      <button class="btn btn--ink" type="button" (click)="createInvoice()" [disabled]="saving || draftItems.length === 0">
-        @if (saving) { <span class="spin" aria-hidden="true"></span> Criando… } @else { Criar nota }
-      </button>
-    </div>
-    <p class="sheet__note">A nota nasce aberta. O estoque só é baixado quando ela é impressa.</p>
-  </section>
-
-  <section class="feed" [class.is-feeding]="printingId !== null" aria-labelledby="feed-title">
-    <div class="feed__head">
-      <h2 id="feed-title">Notas emitidas</h2>
-      <div class="segmented" role="group" aria-label="Filtrar notas">
-        <button type="button" [attr.aria-pressed]="filter === 'all'" (click)="filter = 'all'">Todas<span>{{ invoices.length }}</span></button>
-        <button type="button" [attr.aria-pressed]="filter === 'open'" (click)="filter = 'open'">Abertas<span>{{ openCount }}</span></button>
-        <button type="button" [attr.aria-pressed]="filter === 'closed'" (click)="filter = 'closed'">Impressas<span>{{ closedCount }}</span></button>
-      </div>
     </div>
 
-    @if (loading) {
-      <div class="feed__state"><span class="spin" aria-hidden="true"></span> Carregando notas…</div>
-    } @else if (visibleInvoices.length === 0) {
-      <p class="feed__empty">
-        {{ invoices.length === 0 ? 'As notas criadas aparecem aqui.' : filter === 'open' ? 'Nenhuma nota aberta. Tudo já foi impresso.' : 'Nenhuma nota impressa ainda.' }}
-      </p>
-    } @else {
-      @for (n of visibleInvoices; track n.id) {
-        <article class="note" [class.is-printing]="printingId === n.id" [attr.aria-busy]="printingId === n.id">
-          <div class="note__head">
-            <div>
-              <span class="note__cap">Nota fiscal nº</span>
-              <strong class="note__num">{{ formatNumber(n.number) }}</strong>
-              <p class="note__when">Criada em {{ n.createdAtUtc | date:'dd/MM/yyyy' }} às {{ n.createdAtUtc | date:'HH:mm' }}</p>
-            </div>
-            @if (n.status === 'Open') {
-              <div class="note__act">
-                <span class="chip-open">Aberta</span>
-                <button class="btn btn--ink btn--small" type="button" (click)="print(n)" [disabled]="printingId !== null">
-                  @if (printingId === n.id) {
-                    <span class="spin" aria-hidden="true"></span> Imprimindo…
-                  } @else {
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>
-                    Imprimir
-                  }
-                </button>
-              </div>
-            }
+    <p class="side__foot">A nota nasce aberta. O estoque só é baixado quando ela é impressa.</p>
+  </aside>
+
+  <div class="main">
+    <header class="main__head">
+      <h1>Notas fiscais</h1>
+      <p>Monte a nota, imprima e acompanhe a baixa no estoque</p>
+    </header>
+
+    <section class="overview" aria-label="Resumo das notas">
+      <article class="metric metric--hero">
+        <h2 class="metric__cap">Esperando impressão</h2>
+        <div class="metric__row">
+          <strong class="metric__value">{{ loading ? '–' : openCount }}</strong>
+          @if (!loading && openUnits > 0) { <span class="delta delta--open">{{ openUnits }} un.</span> }
+        </div>
+        <p class="metric__note">
+          @if (loading) { Carregando… } @else if (openUnits > 0) { {{ plural(openUnits, 'unidade sai', 'unidades saem') }} do estoque quando forem impressas } @else { Tudo já foi impresso }
+        </p>
+        @if (openCount > 0) {
+          <button type="button" class="metric__link" (click)="filter = 'open'">Ver abertas</button>
+        }
+      </article>
+
+      <article class="metric">
+        <h2 class="metric__cap">Impressas</h2>
+        <div class="metric__row">
+          <strong class="metric__value">{{ loading ? '–' : closedCount }}</strong>
+          @if (!loading && invoices.length > 0) { <span class="delta">de {{ invoices.length }}</span> }
+        </div>
+        <p class="metric__note">
+          @if (lastPrintedAt; as last) { Última em {{ last | date:'dd/MM' }} às {{ last | date:'HH:mm' }} } @else { Nenhuma impressa ainda }
+        </p>
+      </article>
+    </section>
+
+    <div class="issue">
+      <section class="sheet" aria-labelledby="draft-title">
+        <div class="sheet__title">
+          <h2 id="draft-title">Nova nota</h2>
+          <span>{{ itemCount(draftItems) }}</span>
+        </div>
+
+        <div class="cells draft-head">
+          <div class="cell"><span class="cell__cap">Número</span><span class="cell__value cell__value--muted">na criação</span></div>
+          <div class="cell"><span class="cell__cap">Data</span><span class="cell__value">{{ today | date:'dd/MM/yyyy' }}</span></div>
+          <div class="cell"><span class="cell__cap">Situação</span><span class="cell__value">Rascunho</span></div>
+        </div>
+
+        <form class="cells draft-form" [formGroup]="itemForm" (ngSubmit)="addItem()">
+          <label class="cell">
+            <span class="cell__cap">Produto</span>
+            <select formControlName="productId">
+              <option value="" disabled>Escolha um produto</option>
+              @for (p of products; track p.id) {
+                <option [value]="p.id" [disabled]="p.stock === 0">{{ p.code }}  {{ p.description }} ({{ p.stock === 0 ? 'sem saldo' : 'saldo ' + p.stock }})</option>
+              }
+            </select>
+          </label>
+          <label class="cell">
+            <span class="cell__cap">Qtd.</span>
+            <input type="number" min="1" formControlName="quantity" inputmode="numeric">
+          </label>
+          <div class="cell cell--action">
+            <button class="btn btn--line btn--small" type="submit" [disabled]="itemForm.invalid">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Adicionar
+            </button>
           </div>
+        </form>
 
-          @if (printErrors[n.id]; as error) {
-            <p class="note__error" role="alert"><b>Não imprimiu.</b> {{ error }}</p>
-          }
-
-          <ol class="note__items">
-            @for (item of n.items; track item.productId) {
-              <li><span class="code">{{ item.productCode }}</span><span class="desc">{{ item.productDescription }}</span><span class="qty">{{ item.quantity }} un.</span></li>
+        @if (selectedProduct; as product) {
+          <p class="draft-stock">
+            Saldo de {{ product.code }}: <b>{{ product.stock }}</b>.
+            @if (quantityInDraft(product.id) > 0) {
+              Já há <b>{{ quantityInDraft(product.id) }}</b> nesta nota.
             }
-          </ol>
-          <p class="note__foot"><span><b>{{ itemCount(n.items) }}</b>, <b>{{ unitCount(n.items) }}</b></span></p>
+            @if (itemForm.controls.quantity.value + quantityInDraft(product.id) > product.stock) {
+              <span class="over">Essa quantidade passa do saldo.</span>
+            }
+          </p>
+        }
 
-          @if (n.status === 'Closed') {
-            <div class="stamp" [class.stamp--fresh]="justClosedId === n.id" role="img" [attr.aria-label]="'Impressa em ' + (n.closedAtUtc | date:'dd/MM/yyyy HH:mm')">
-              <strong>IMPRESSA</strong>
-              <small>{{ n.closedAtUtc | date:'dd/MM/yyyy HH:mm' }}</small>
-            </div>
+        @if (draftItems.length === 0) {
+          <p class="sheet__empty">Escolha um produto e a quantidade para começar a nota.</p>
+        } @else {
+          <table class="lines">
+            <thead><tr><th>Código</th><th>Descrição</th><th class="num">Qtd.</th><th class="x"><span class="sr-only">Remover</span></th></tr></thead>
+            <tbody>
+              @for (item of draftItems; track item.productId) {
+                <tr>
+                  <td>{{ item.productCode }}</td>
+                  <td class="desc">{{ item.productDescription }}</td>
+                  <td class="num">{{ item.quantity }}</td>
+                  <td class="x">
+                    <button type="button" class="icon-btn" (click)="removeItem(item.productId)" [attr.aria-label]="'Remover ' + item.productCode">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+
+        <div class="sheet__foot">
+          <p>
+            @if (draftItems.length > 0) {
+              <b>{{ itemCount(draftItems) }}</b>, <b>{{ unitCount(draftItems) }}</b>
+            } @else {
+              Nenhum item
+            }
+          </p>
+          <button class="btn btn--ink" type="button" (click)="createInvoice()" [disabled]="saving || draftItems.length === 0">
+            @if (saving) { <span class="spin" aria-hidden="true"></span> Criando… } @else { Criar nota }
+          </button>
+        </div>
+      </section>
+
+      <section class="feed" [class.is-feeding]="printingId !== null" aria-labelledby="feed-title">
+        <div class="feed__head">
+          <h2 id="feed-title">{{ filter === 'open' ? 'Notas abertas' : filter === 'closed' ? 'Notas impressas' : 'Notas emitidas' }}</h2>
+          <span class="feed__count">{{ plural(visibleInvoices.length, 'nota', 'notas') }}</span>
+        </div>
+
+        <div class="feed__body">
+          @if (loading) {
+            <div class="feed__state"><span class="spin" aria-hidden="true"></span> Carregando notas…</div>
+          } @else if (visibleInvoices.length === 0) {
+            <p class="feed__empty">
+              {{ invoices.length === 0 ? 'As notas criadas aparecem aqui.' : filter === 'open' ? 'Nenhuma nota aberta. Tudo já foi impresso.' : 'Nenhuma nota impressa ainda.' }}
+            </p>
+          } @else {
+            @for (n of visibleInvoices; track n.id) {
+              <article class="note" [class.is-printing]="printingId === n.id" [attr.aria-busy]="printingId === n.id">
+                <div class="note__head">
+                  <div>
+                    <span class="note__cap">Nota fiscal nº</span>
+                    <strong class="note__num">{{ formatNumber(n.number) }}</strong>
+                    <p class="note__when">Criada em {{ n.createdAtUtc | date:'dd/MM/yyyy' }} às {{ n.createdAtUtc | date:'HH:mm' }}</p>
+                  </div>
+                  @if (n.status === 'Open') {
+                    <div class="note__act">
+                      <span class="chip-open">Aberta</span>
+                      <button class="btn btn--ink btn--small" type="button" (click)="print(n)" [disabled]="printingId !== null">
+                        @if (printingId === n.id) {
+                          <span class="spin" aria-hidden="true"></span> Imprimindo…
+                        } @else {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>
+                          Imprimir
+                        }
+                      </button>
+                    </div>
+                  }
+                </div>
+
+                @if (printErrors[n.id]; as error) {
+                  <p class="note__error" role="alert"><b>Não imprimiu.</b> {{ error }}</p>
+                }
+
+                <ol class="note__items">
+                  @for (item of n.items; track item.productId) {
+                    <li><span class="code">{{ item.productCode }}</span><span class="desc">{{ item.productDescription }}</span><span class="qty">{{ item.quantity }} un.</span></li>
+                  }
+                </ol>
+                <p class="note__foot"><span><b>{{ itemCount(n.items) }}</b>, <b>{{ unitCount(n.items) }}</b></span></p>
+
+                @if (n.status === 'Closed') {
+                  <div class="stamp" [class.stamp--fresh]="justClosedId === n.id" role="img" [attr.aria-label]="'Impressa em ' + (n.closedAtUtc | date:'dd/MM/yyyy HH:mm')">
+                    <strong>IMPRESSA</strong>
+                    <small>{{ n.closedAtUtc | date:'dd/MM/yyyy HH:mm' }}</small>
+                  </div>
+                }
+              </article>
+            }
           }
-        </article>
-      }
-    }
-  </section>
+        </div>
+      </section>
+    </div>
+  </div>
 </div>

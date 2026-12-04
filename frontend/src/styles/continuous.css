@@ -1,47 +1,18 @@
-/* Formulário contínuo: faixas verdes e furos de tração nas margens */
-.feed {
-  --margin: 36px;
-  --hole-gap: 22px;
-  position: relative;
-  padding: 0 var(--margin);
-  background: var(--paper);
-  box-shadow: var(--sheet-shadow);
-}
-.feed::before, .feed::after {
-  position: absolute; top: 0; bottom: 0; width: var(--margin); content: '';
-  background: radial-gradient(circle at 50% 50%, var(--hole) 0 4.5px, transparent 5.2px) 0 8px / var(--margin) var(--hole-gap) repeat-y;
-  border: 0 dashed var(--rule);
-}
-.feed::before { left: 0; border-right-width: 1px; }
-.feed::after { right: 0; border-left-width: 1px; }
-.feed.is-feeding::before, .feed.is-feeding::after { animation: tractor 520ms linear infinite; }
-@keyframes tractor { to { background-position-y: calc(8px - var(--hole-gap)); } }
+/* Lista de notas e de saldos: título grande e as folhas empilhadas */
+.feed { position: relative; min-width: 0; }
 
 .feed__head {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 20px 8px 16px;
-  border-bottom: 2px solid var(--ink);
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 0 4px 14px;
 }
-.feed__head h2 { font-size: 1.25rem; font-weight: 600; }
+.feed__head h2 { font-size: 1.5rem; font-weight: 400; letter-spacing: -0.015em; }
+.feed__count { color: var(--ink-3); font: 400 0.8rem/1 var(--type); }
+
+.feed__body { display: grid; gap: 10px; }
 
 .feed__empty, .feed__state {
   display: flex; align-items: center; justify-content: center; gap: 10px;
-  padding: 64px 16px; color: var(--ink-2); text-align: center;
-}
-
-.segmented { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; }
-.segmented button {
-  min-height: 32px; padding: 0 12px;
-  border: 0; border-left: 1px solid var(--ink); background: transparent;
-  font-size: 0.875rem; font-weight: 600;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-.segmented button:first-child { border-left: 0; }
-.segmented button:hover { background: var(--paper-shade); }
-.segmented button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-.segmented button span { margin-left: 5px; font-family: var(--type); font-weight: 400; }
-
-@media (max-width: 720px) {
-  .feed { --margin: 22px; --hole-gap: 18px; }
-  .feed::before, .feed::after { background-image: radial-gradient(circle at 50% 50%, var(--hole) 0 3.5px, transparent 4.2px); }
+  padding: 56px 16px;
+  border: 1px dashed var(--line-strong); border-radius: 18px;
+  color: var(--ink-2); text-align: center;
 }

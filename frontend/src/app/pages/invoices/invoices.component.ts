@@ -83,6 +83,19 @@ export class InvoicesComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Unidades que saem do estoque quando as notas abertas forem impressas. */
+  get openUnits(): number {
+    return this.invoices
+      .filter(invoice => invoice.status === 'Open')
+      .reduce((sum, invoice) => sum + invoice.items.reduce((total, item) => total + item.quantity, 0), 0);
+  }
+
+  /** Data da impressão mais recente, para o cartão de impressas. */
+  get lastPrintedAt(): string | null {
+    const dates = this.invoices.map(invoice => invoice.closedAtUtc).filter((date): date is string => !!date);
+    return dates.length ? dates.reduce((latest, date) => (date > latest ? date : latest)) : null;
+  }
+
   get openCount(): number {
     return this.invoices.filter(invoice => invoice.status === 'Open').length;
   }

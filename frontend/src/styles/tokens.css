@@ -1,43 +1,49 @@
+/* Grafite e vidro fosco sobre cinza médio. O verde marca o que está bem,
+   o âmbar o que espera impressão, e a tinta azul fica só no carimbo. */
 :root {
-  /* mesa e papel */
-  --desk: #26302b;
-  --desk-2: #33403a;
-  --desk-line: #3d4a43;
-  --desk-text: #e9eee8;
-  --desk-muted: #a9b6ad;
+  --backdrop: #b2b5b9;
+  --glass: rgb(238 239 240 / 0.86);
+  --glass-edge: rgb(255 255 255 / 0.55);
+  --panel: rgb(29 30 33 / 0.05);
+  --paper: #fbfbfa;
+  --surface: var(--paper);
 
-  --paper: #fcfcf7;
-  --paper-shade: #f0f1e9;
-  --ink: #18201c;
-  --ink-2: #4a544e;
-  --ink-3: #7b847e;
-  --rule: #c9cec3;
-  --rule-soft: #e2e5dc;
+  --graphite: #252629;
+  --graphite-2: #34353a;
 
-  /* formulário contínuo */
-  --band: #e1eddb;
-  --band-line: #cadfc2;
-  --hole: #26302b;
+  --ink: #1d1e21;
+  --ink-2: #55585e;
+  --ink-3: #8b8e94;
+  --line: rgb(29 30 33 / 0.09);
+  --line-strong: rgb(29 30 33 / 0.16);
 
   /* carimbo e estados */
   --stamp: #3340a8;
-  --stamp-soft: #e6e8f6;
-  --open: #8a5200;
-  --open-soft: #fbefd9;
-  --danger: #b3261e;
-  --danger-soft: #fbe4e1;
-  --ok: #3fae63;
+  --stamp-soft: #e6e8f5;
+  --open: #9a5b00;
+  --open-soft: #f6ead3;
+  --danger: #bf3a2d;
+  --danger-soft: #f7e2de;
+  --ok: #2f8f5e;
+  --ok-soft: #d8ecdf;
 
-  --sans: 'Familjen Grotesk', 'Segoe UI', sans-serif;
-  --type: 'Courier Prime', 'Courier New', monospace;
+  --sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+  --type: 'IBM Plex Mono', ui-monospace, monospace;
+  --rubber: 'Courier Prime', 'Courier New', monospace;
 
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --sheet-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 28px 50px -30px rgb(0 0 0 / 0.7);
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 22px;
 
-  /* snackbar do Material no tom da mesa */
-  --mat-snack-bar-container-color: var(--ink);
-  --mat-snack-bar-supporting-text-color: var(--paper);
+  --shadow-glass: 0 30px 60px -30px rgb(20 22 26 / 0.45), 0 1px 0 rgb(255 255 255 / 0.6) inset;
+  --shadow-paper: 0 1px 2px rgb(20 22 26 / 0.06), 0 10px 24px -16px rgb(20 22 26 / 0.35);
+  --shadow-raised: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 1px 2px rgb(20 22 26 / 0.08), 0 6px 14px -8px rgb(20 22 26 / 0.3);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --mat-snack-bar-container-color: var(--graphite);
+  --mat-snack-bar-supporting-text-color: #fff;
   --mat-snack-bar-button-color: #b9c4ff;
   --mat-snack-bar-supporting-text-font: var(--sans);
-  --mat-snack-bar-container-shape: 4px;
+  --mat-snack-bar-container-shape: 12px;
 }

@@ -35,6 +35,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   filter: Filter = 'all';
   maxStock = 1;
   readonly plural = plural;
+  readonly today = new Date();
 
   private readonly refresh$ = new BehaviorSubject<void>(undefined);
   private readonly destroy$ = new Subject<void>();
@@ -84,6 +85,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   count(level: StockRow['level']): number {
     return this.rows.filter(row => row.level === level).length;
+  }
+
+  get totalUnits(): number {
+    return this.rows.reduce((sum, row) => sum + row.product.stock, 0);
+  }
+
+  get pendingUnits(): number {
+    return this.rows.reduce((sum, row) => sum + row.pending, 0);
   }
 
   get shortageCount(): number {
