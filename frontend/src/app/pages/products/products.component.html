@@ -1,7 +1,6 @@
 <div class="page">
   <aside class="side" aria-label="Filtros do estoque">
     <div class="side__head">
-      <span class="side__mark" aria-hidden="true">K</span>
       <div>
         <strong>Korp</strong>
         <small>Hoje, {{ today | date:"d 'de' MMMM" }}</small>
@@ -52,7 +51,6 @@
         <h2 class="metric__cap">Não cobrem as notas abertas</h2>
         <div class="metric__row">
           <strong class="metric__value">{{ loading ? '–' : shortageCount }}</strong>
-          @if (!loading && shortageCount === 0) { <span class="delta delta--ok">ok</span> }
         </div>
         <p class="metric__note" [class.metric__note--late]="shortageCount > 0">
           {{ shortageCount > 0 ? 'Repor antes de imprimir' : 'Todo saldo cobre o que falta imprimir' }}

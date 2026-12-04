@@ -1,7 +1,6 @@
 <div class="page">
   <aside class="side" aria-label="Filtros e serviços">
     <div class="side__head">
-      <span class="side__mark" aria-hidden="true">K</span>
       <div>
         <strong>Korp</strong>
         <small>Hoje, {{ today | date:"d 'de' MMMM" }}</small>
@@ -67,7 +66,7 @@
           @if (!loading && openUnits > 0) { <span class="delta delta--open">{{ openUnits }} un.</span> }
         </div>
         <p class="metric__note">
-          @if (loading) { Carregando… } @else if (openUnits > 0) { {{ plural(openUnits, 'unidade sai', 'unidades saem') }} do estoque quando forem impressas } @else { Tudo já foi impresso }
+          @if (loading) { Carregando… } @else if (openUnits > 0) { {{ openUnits === 1 ? 'Sai' : 'Saem' }} do estoque quando {{ openCount === 1 ? 'ela for impressa' : 'forem impressas' }} } @else { Tudo já foi impresso }
         </p>
         @if (openCount > 0) {
           <button type="button" class="metric__link" (click)="filter = 'open'">Ver abertas</button>

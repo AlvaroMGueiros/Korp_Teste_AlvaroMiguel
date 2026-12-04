@@ -9,13 +9,13 @@
   display: flex; align-items: center; gap: 12px;
   margin-top: 8px; padding: 10px 12px;
   border: 1px solid var(--line); border-radius: 12px;
-  background: rgb(255 255 255 / 0.4);
+  background: var(--panel);
   cursor: pointer;
 }
 .switch input { position: absolute; opacity: 0; pointer-events: none; }
 .switch__track {
   position: relative; width: 34px; height: 20px; flex: none;
-  border-radius: 999px; background: rgb(29 30 33 / 0.16);
+  border-radius: 999px; background: rgb(255 255 255 / 0.16);
   transition: background-color 160ms ease;
 }
 .switch__track::after {
@@ -48,7 +48,7 @@
   --margin: 30px;
   --hole-gap: 20px;
   position: relative;
-  padding: 18px calc(var(--margin) + 16px) 14px;
+  padding: 16px calc(var(--margin) + 16px) 16px;
   border-radius: 16px;
   background: var(--paper);
   box-shadow: var(--shadow-paper);
@@ -56,7 +56,7 @@
 }
 .note::before, .note::after {
   position: absolute; top: 0; bottom: 0; width: var(--margin); content: '';
-  background: radial-gradient(circle at 50% 50%, #c9cbce 0 4px, rgb(29 30 33 / 0.14) 4.4px, transparent 5px) 0 6px / var(--margin) var(--hole-gap) repeat-y;
+  background: radial-gradient(circle at 50% 50%, var(--desk) 0 4px, rgb(29 30 33 / 0.25) 4.4px, transparent 5px) 0 6px / var(--margin) var(--hole-gap) repeat-y;
   border: 0 dashed var(--line-strong);
 }
 .note::before { left: 0; border-right-width: 1px; }
@@ -134,7 +134,7 @@
 @media (max-width: 760px) {
   .sheet { padding: 18px 14px; }
   .note { --margin: 18px; --hole-gap: 16px; padding: 16px calc(var(--margin) + 10px) 12px; }
-  .note::before, .note::after { background-image: radial-gradient(circle at 50% 50%, #c9cbce 0 3px, rgb(29 30 33 / 0.14) 3.4px, transparent 4px); }
+  .note::before, .note::after { background-image: radial-gradient(circle at 50% 50%, var(--desk) 0 3px, rgb(29 30 33 / 0.25) 3.4px, transparent 4px); }
   .draft-head { grid-template-columns: 1fr 1fr; }
   .draft-head .cell:first-child { grid-column: 1 / -1; }
   .note__items li { grid-template-columns: 1fr auto; gap: 2px 12px; }

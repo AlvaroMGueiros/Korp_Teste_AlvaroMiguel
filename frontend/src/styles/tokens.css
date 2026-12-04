@@ -1,31 +1,33 @@
-/* Grafite e vidro fosco sobre cinza médio. O verde marca o que está bem,
-   o âmbar o que espera impressão, e a tinta azul fica só no carimbo. */
+/* Mesa escura de grafite com as folhas de papel claras por cima.
+   Na mesa o texto é claro; dentro do papel (.paper-scope) volta a tinta escura.
+   O verde marca o que está bem, o âmbar o que espera impressão, e a tinta azul fica só no carimbo. */
 :root {
-  --backdrop: #b2b5b9;
-  --glass: rgb(238 239 240 / 0.86);
-  --glass-edge: rgb(255 255 255 / 0.55);
-  --panel: rgb(29 30 33 / 0.05);
-  --paper: #fbfbfa;
+  --desk: #141518;
+  --glass: rgb(31 32 36 / 0.82);
+  --glass-edge: rgb(255 255 255 / 0.07);
+  --panel: rgb(255 255 255 / 0.05);
+  --paper: #f5f4ef;
   --surface: var(--paper);
 
-  --graphite: #252629;
+  --graphite: #232428;
   --graphite-2: #34353a;
+  --rail: #0b0c0e;
 
-  --ink: #1d1e21;
-  --ink-2: #55585e;
-  --ink-3: #8b8e94;
-  --line: rgb(29 30 33 / 0.09);
-  --line-strong: rgb(29 30 33 / 0.16);
+  --ink: #eceef1;
+  --ink-2: #b3b7bd;
+  --ink-3: #82878e;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.14);
 
-  /* carimbo e estados */
+  /* carimbo e estados (versões para a mesa escura) */
   --stamp: #3340a8;
-  --stamp-soft: #e6e8f5;
-  --open: #9a5b00;
-  --open-soft: #f6ead3;
-  --danger: #bf3a2d;
-  --danger-soft: #f7e2de;
-  --ok: #2f8f5e;
-  --ok-soft: #d8ecdf;
+  --stamp-soft: #e3e5f3;
+  --open: #f0b357;
+  --open-soft: rgb(240 179 87 / 0.14);
+  --danger: #ff8b7b;
+  --danger-soft: rgb(255 139 123 / 0.12);
+  --ok: #4cc287;
+  --ok-soft: rgb(76 194 135 / 0.16);
 
   --sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
   --type: 'IBM Plex Mono', ui-monospace, monospace;

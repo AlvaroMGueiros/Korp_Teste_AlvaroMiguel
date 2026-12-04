@@ -1,11 +1,29 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   background:
-    radial-gradient(90% 70% at 50% -10%, #d5d7da 0%, transparent 70%),
-    linear-gradient(180deg, #c3c5c9 0%, var(--backdrop) 60%, #a6a9ae 100%) fixed;
+    radial-gradient(80% 60% at 50% -10%, #24262b 0%, transparent 70%),
+    var(--desk) fixed;
+}
+
+/* Tudo que é papel volta à tinta escura */
+.sheet, .note, .stock-table, .btn--line, .metric__link, .side__item[aria-pressed='true'] {
+  --ink: #1d1e21;
+  --ink-2: #55585e;
+  --ink-3: #8b8e94;
+  --line: rgb(29 30 33 / 0.09);
+  --line-strong: rgb(29 30 33 / 0.16);
+  --panel: rgb(29 30 33 / 0.05);
+  --open: #9a5b00;
+  --open-soft: #f6ead3;
+  --danger: #bf3a2d;
+  --danger-soft: #f7e2de;
+  --ok: #2f8f5e;
+  --ok-soft: #d8ecdf;
+  color: var(--ink);
+  color-scheme: light;
 }
 
 body {
